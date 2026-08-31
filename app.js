@@ -15,7 +15,7 @@ app.use(express.urlencoded({ extended: true }));
 const allowedOrigins = [
   "http://localhost:4000",
   "http://localhost:5173",
-  "https://client-food-order.vercel.app",
+  "https://foodie-frontend-iota-plum.vercel.app",
   process.env.FRONTEND_URL,
 ].filter(Boolean);
 
