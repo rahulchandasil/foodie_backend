@@ -7,7 +7,6 @@ const orderSchema = new mongoose.Schema(
       ref: "User",
       required: true,
     },
-
     items: [
       {
         foodId: {
@@ -15,27 +14,44 @@ const orderSchema = new mongoose.Schema(
           ref: "Food",
           required: true,
         },
-
+        // Snapshot fields preserve order history even if menu items change or are deleted
+        name: {
+          type: String,
+          trim: true,
+        },
+        price: {
+          type: Number,
+          min: 0,
+        },
+        image: {
+          type: String,
+        },
         quantity: {
           type: Number,
           required: true,
+          min: 1,
         },
       },
     ],
-
     address: {
       type: String,
       required: true,
+      trim: true,
     },
-
     mobile: {
       type: String,
       required: true,
+      trim: true,
     },
-
     totalPrice: {
       type: Number,
       required: true,
+      min: 0,
+    },
+    status: {
+      type: String,
+      enum: ["pending", "preparing", "out_for_delivery", "delivered", "cancelled"],
+      default: "preparing",
     },
   },
   {

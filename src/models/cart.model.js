@@ -7,7 +7,6 @@ const cartSchema = new mongoose.Schema(
       ref: "User",
       required: true,
     },
-
     items: [
       {
         foodId: {
@@ -15,10 +14,10 @@ const cartSchema = new mongoose.Schema(
           ref: "Food",
           required: true,
         },
-
         quantity: {
           type: Number,
           default: 1,
+          min: 1,
         },
       },
     ],
@@ -28,6 +27,7 @@ const cartSchema = new mongoose.Schema(
   }
 );
 
-cartSchema.index({ userId: 1 });
+// Unique index prevents duplicate carts for the same user under concurrent requests
+cartSchema.index({ userId: 1 }, { unique: true });
 
 module.exports = mongoose.model("Cart", cartSchema);

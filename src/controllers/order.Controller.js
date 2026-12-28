@@ -37,7 +37,23 @@ const getOrders = asyncHandler(async (req, res, next) => {
   });
 });
 
+const cancelOrder = asyncHandler(async (req, res, next) => {
+  const userId = getUserId(req);
+  if (!userId) {
+    return next(new ErrorResponse("Not authorized, user ID not found", 401));
+  }
+
+  const order = await orderService.cancelOrder(userId, req.params.id);
+
+  res.status(200).json({
+    success: true,
+    message: "Order cancelled successfully",
+    order,
+  });
+});
+
 module.exports = {
   placeOrder,
   getOrders,
+  cancelOrder,
 };

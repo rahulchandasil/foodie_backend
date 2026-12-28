@@ -4,19 +4,20 @@ const errorHandler = (err, req, res, next) => {
   let error = { ...err };
   error.message = err.message;
 
-  // Log to console for dev
-  console.log(err);
+  if (process.env.NODE_ENV !== "production") {
+    console.error(err);
+  } else {
+    console.error(`[${req.method} ${req.originalUrl}] ${err.message}`);
+  }
 
   // Mongoose bad ObjectId
   if (err.name === "CastError") {
-    const message = `Resource not found with id of ${err.value}`;
-    error = new ErrorResponse(message, 400);
+    error = new ErrorResponse(`Resource not found with id of ${err.value}`, 400);
   }
 
   // Mongoose duplicate key
   if (err.code === 11000) {
-    const message = "Duplicate field value entered";
-    error = new ErrorResponse(message, 400);
+    error = new ErrorResponse("Duplicate field value entered", 400);
   }
 
   // Mongoose validation error

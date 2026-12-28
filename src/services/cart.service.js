@@ -3,25 +3,23 @@ const Food = require("../models/food.model.js");
 const ErrorResponse = require("../utils/ErrorResponse.js");
 
 const sanitizeCart = (cart) => {
-  if (!cart) return null;
+  if (!cart) return { items: [] };
   const cartObj = cart.toObject ? cart.toObject() : cart;
-  if (cartObj.items) {
-    cartObj.items = cartObj.items.filter((item) => item.foodId != null);
-  }
+  cartObj.items = (cartObj.items || []).filter((item) => item.foodId != null);
   return cartObj;
 };
 
 const getCartByUserId = async (userId) => {
-  let cart = await Cart.findOne({ userId }).populate("items.foodId");
+  const cart = await Cart.findOne({ userId }).populate("items.foodId").lean();
+  // Always return a consistent { success: true, cart: { items: [] } } shape
   if (!cart) {
-    return { success: true, items: [] };
+    return { success: true, cart: { items: [] } };
   }
   return { success: true, cart: sanitizeCart(cart) };
 };
 
-const addItemToCart = async (userId, foodId, quantity) => {
-  // Check if food exists
-  const food = await Food.findById(foodId);
+const addItemToCart = async (userId, foodId, quantity = 1) => {
+  const food = await Food.findById(foodId).lean();
   if (!food) {
     throw new ErrorResponse("Food not found", 404);
   }
@@ -35,7 +33,7 @@ const addItemToCart = async (userId, foodId, quantity) => {
     });
   } else {
     const itemIndex = cart.items.findIndex(
-      (item) => item.foodId && item.foodId.toString() === foodId
+      (item) => item.foodId && item.foodId.toString() === foodId.toString()
     );
 
     if (itemIndex > -1) {
@@ -46,7 +44,8 @@ const addItemToCart = async (userId, foodId, quantity) => {
 
     await cart.save();
   }
-  const populatedCart = await Cart.findById(cart._id).populate("items.foodId");
+
+  const populatedCart = await Cart.findById(cart._id).populate("items.foodId").lean();
   return sanitizeCart(populatedCart);
 };
 
@@ -64,7 +63,7 @@ const updateCartItemQuantity = async (userId, itemId, quantity) => {
   item.quantity = quantity;
 
   await cart.save();
-  const populatedCart = await Cart.findById(cart._id).populate("items.foodId");
+  const populatedCart = await Cart.findById(cart._id).populate("items.foodId").lean();
   return sanitizeCart(populatedCart);
 };
 
@@ -80,7 +79,7 @@ const removeItemFromCart = async (userId, itemId) => {
 
   cart.items.pull(itemId);
   await cart.save();
-  const populatedCart = await Cart.findById(cart._id).populate("items.foodId");
+  const populatedCart = await Cart.findById(cart._id).populate("items.foodId").lean();
   return sanitizeCart(populatedCart);
 };
 
